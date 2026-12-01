@@ -187,7 +187,13 @@ public class Directory {
 	 */
 	public String getLocalDirname() {
 
-		return File.toLocalName(dirname);
+		// dirname should NEVER end with a slash... but just to be sure ^^'
+		String dirnameWithoutSlash = dirname;
+		if (dirnameWithoutSlash.endsWith("/")) {
+			dirnameWithoutSlash = dirnameWithoutSlash.substring(0, dirnameWithoutSlash.length() - 1);
+		}
+
+		return File.toLocalName(dirnameWithoutSlash);
 	}
 
 	/**
