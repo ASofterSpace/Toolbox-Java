@@ -4,9 +4,13 @@
  */
 package com.asofterspace.toolbox.images;
 
+import com.asofterspace.toolbox.utils.StrUtils;
+
 import java.awt.Canvas;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
@@ -29,6 +33,10 @@ public class ImageLayerBasedOnText extends ImageLayer  {
 	private ColorRGBA outlineColor;
 
 	private Integer savedDrawOffsetY = null;
+	private Integer savedLineHeight = null;
+	private List<String> savedTextInNewLines = null;
+
+	private boolean parseNewLines = true;
 
 
 	public ImageLayerBasedOnText(int offsetX, int offsetY, String text, String fontName, Integer fontSize,
@@ -109,16 +117,47 @@ public class ImageLayerBasedOnText extends ImageLayer  {
 			// not currently supported with transparent drawing!
 			Boolean useAntiAliasing = false;
 
-			ontoImage.drawTextTransparently(text, offsetY - getDrawOffsetY(), null, null, offsetX,
-				fontName, fontSize, useAntiAliasing, textColor);
+			if (parseNewLines) {
+				List<String> curTextInNewLines = getTextInNewLines();
+				int i = 0;
+				// the height of each line, plus the height of the space in between
+				// should be aligned with MAGIC CALCULATION 1 below
+				int lineAndSpaceHeight = getLineHeight() + (getLineHeight() / 10);
+				for (String line : curTextInNewLines) {
+					ontoImage.drawTextTransparently(line, (i*lineAndSpaceHeight) + offsetY - getDrawOffsetY(),
+						null, null, offsetX,
+						fontName, fontSize, useAntiAliasing, textColor);
+					i++;
+				}
+			} else {
+				ontoImage.drawTextTransparently(text, offsetY - getDrawOffsetY(),
+					null, null, offsetX,
+					fontName, fontSize, useAntiAliasing, textColor);
+			}
 		}
 	}
 
 	private void drawOutline(Image ontoImage, int atX, int atY) {
 
 		Boolean useAntiAliasing = false;
-		ontoImage.drawTextTransparently(text, offsetY + atY - getDrawOffsetY(), null, null, offsetX+atX,
-			fontName, fontSize, useAntiAliasing, outlineColor);
+
+		if (parseNewLines) {
+			List<String> curTextInNewLines = getTextInNewLines();
+			int i = 0;
+			// the height of each line, plus the height of the space in between
+			// should be aligned with MAGIC CALCULATION 1 below
+			int lineAndSpaceHeight = getLineHeight() + (getLineHeight() / 10);
+			for (String line : curTextInNewLines) {
+				ontoImage.drawTextTransparently(line, (i*lineAndSpaceHeight) + offsetY + atY - getDrawOffsetY(),
+				null, null, offsetX+atX,
+					fontName, fontSize, useAntiAliasing, outlineColor);
+				i++;
+			}
+		} else {
+			ontoImage.drawTextTransparently(text, offsetY + atY - getDrawOffsetY(),
+				null, null, offsetX+atX,
+				fontName, fontSize, useAntiAliasing, outlineColor);
+		}
 	}
 
 	private int getDrawOffsetY() {
@@ -135,6 +174,30 @@ public class ImageLayerBasedOnText extends ImageLayer  {
 		return savedDrawOffsetY;
 	}
 
+	private int getLineHeight() {
+		if (savedLineHeight == null) {
+			// we use up- and low chars, but also the text itself, as it might contain
+			// some even higher / lower characters
+			String stringContainingUpAndLowChars = "ABCgqp" + text;
+			savedLineHeight = Image.getTextDimensionsHeight(
+				stringContainingUpAndLowChars, fontName, fontSize);
+		}
+
+		return savedLineHeight;
+	}
+
+	private List<String> getTextInNewLines() {
+		if (savedTextInNewLines == null) {
+			if (parseNewLines) {
+				savedTextInNewLines = StrUtils.split(text, "\\n");
+			} else {
+				savedTextInNewLines = new ArrayList<>();
+				savedTextInNewLines.add(text);
+			}
+		}
+		return savedTextInNewLines;
+	}
+
 	public String getText() {
 		return text;
 	}
@@ -142,6 +205,8 @@ public class ImageLayerBasedOnText extends ImageLayer  {
 	public void setText(String text) {
 		this.text = text;
 		this.savedDrawOffsetY = null;
+		this.savedLineHeight = null;
+		this.savedTextInNewLines = null;
 	}
 
 	public String getFontName() {
@@ -151,6 +216,7 @@ public class ImageLayerBasedOnText extends ImageLayer  {
 	public void setFontName(String fontName) {
 		this.fontName = fontName;
 		this.savedDrawOffsetY = null;
+		this.savedLineHeight = null;
 	}
 
 	public Integer getFontSize() {
@@ -160,6 +226,7 @@ public class ImageLayerBasedOnText extends ImageLayer  {
 	public void setFontSize(Integer fontSize) {
 		this.fontSize = fontSize;
 		this.savedDrawOffsetY = null;
+		this.savedLineHeight = null;
 	}
 
 	public ColorRGBA getTextColor() {
@@ -187,17 +254,34 @@ public class ImageLayerBasedOnText extends ImageLayer  {
 	}
 
 	public int getWidth() {
+		if (parseNewLines) {
+			int maxWidth = 0;
+			List<String> curTextInNewLines = getTextInNewLines();
+			for (String line : curTextInNewLines) {
+				maxWidth = Math.max(maxWidth, Image.getTextDimensionsWidth(line, fontName, fontSize));
+			}
+			return maxWidth;
+		}
 		return Image.getTextDimensionsWidth(text, fontName, fontSize);
 	}
 
 	public int getHeight() {
-		return Image.getTextDimensionsHeight(text, fontName, fontSize);
+		if (parseNewLines) {
+			List<String> curTextInNewLines = getTextInNewLines();
+			// the height of each line, plus the height of the spaces in between
+			// should be aligned with MAGIC CALCULATION 1 above
+			return (curTextInNewLines.size() * getLineHeight()) +
+				((curTextInNewLines.size() - 1) * (getLineHeight() / 10));
+		}
+		return getLineHeight();
 	}
 
 	public ImageLayerBasedOnText copy() {
-		return new ImageLayerBasedOnText(
+		ImageLayerBasedOnText result = new ImageLayerBasedOnText(
 			offsetX, offsetY, text, fontName, fontSize, textColor, outlineSize, outlineColor
 		);
+		result.setParseNewLines(parseNewLines);
+		return result;
 	}
 
 	public ImageLayerBasedOnImage convertToImageLayerBasedOnImage() {
@@ -210,6 +294,16 @@ public class ImageLayerBasedOnText extends ImageLayer  {
 		offsetX = prevX;
 		offsetY = prevY;
 		return new ImageLayerBasedOnImage(offsetX, offsetY, baseImg, text);
+	}
+
+	public boolean getParseNewLines() {
+		return parseNewLines;
+	}
+
+	public void setParseNewLines(boolean parseNewLines) {
+		this.parseNewLines = parseNewLines;
+		this.savedTextInNewLines = null;
+		this.savedLineHeight = null;
 	}
 
 }
