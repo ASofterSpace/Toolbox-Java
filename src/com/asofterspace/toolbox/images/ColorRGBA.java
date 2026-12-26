@@ -770,58 +770,47 @@ public class ColorRGBA {
 	private int getEditedChannel(String baseStr, double modifier) {
 		int base = 0;
 		if (baseStr != null) {
-			switch (baseStr.toUpperCase()) {
-				case "R":
-					base = getR();
-					break;
-				case "G":
-					base = getG();
-					break;
-				case "B":
-					base = getB();
-					break;
-				case "A":
-					base = getA();
-					break;
-				case "R+G":
-					base = getR()+getG();
-					break;
-				case "G+B":
-					base = getG()+getB();
-					break;
-				case "B+A":
-					base = getB()+getA();
-					break;
-				case "R+B":
-					base = getR()+getB();
-					break;
-				case "G+A":
-					base = getG()+getA();
-					break;
-				case "R+A":
-					base = getR()+getA();
-					break;
-				case "R+G+B":
-					base = getR()+getG()+getB();
-					break;
-				case "G+B+A":
-					base = getG()+getB()+getA();
-					break;
-				case "R+B+A":
-					base = getR()+getB()+getA();
-					break;
-				case "R+G+A":
-					base = getR()+getG()+getA();
-					break;
-				case "R+G+B+A":
-					base = getR()+getG()+getB()+getA();
-					break;
-				case "0":
-					base = 0;
-					break;
-				case "1":
-					base = 1;
-					break;
+			if (baseStr.startsWith("R") || baseStr.contains("+R")) {
+				base += getR();
+			}
+			if (baseStr.startsWith("G") || baseStr.contains("+G")) {
+				base += getG();
+			}
+			if (baseStr.startsWith("B") || baseStr.contains("+B")) {
+				base += getB();
+			}
+			if (baseStr.startsWith("A") || baseStr.contains("+A")) {
+				base += getA();
+			}
+			if (baseStr.startsWith("128") || baseStr.contains("+128")) {
+				base += 128;
+			}
+			if (baseStr.startsWith("255") || baseStr.contains("+255")) {
+				base += 255;
+			}
+			if (baseStr.startsWith("256") || baseStr.contains("+256")) {
+				base += 256;
+			}
+			if (baseStr.contains("-R")) {
+				base -= getR();
+			}
+			if (baseStr.contains("-G")) {
+				base -= getG();
+			}
+			if (baseStr.contains("-B")) {
+				base -= getB();
+			}
+			if (baseStr.contains("-A")) {
+				base -= getA();
+			}
+			if (baseStr.contains("-128")) {
+				base -= 128;
+			}
+			if (baseStr.contains("-255")) {
+				base -= 255;
+			}
+			if (baseStr.contains("-256")) {
+				base -= 256;
 			}
 		}
 

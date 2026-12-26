@@ -7,6 +7,7 @@ package com.asofterspace.toolbox.images;
 import com.asofterspace.toolbox.utils.MathUtils;
 import com.asofterspace.toolbox.utils.Pair;
 import com.asofterspace.toolbox.utils.SortUtils;
+import com.asofterspace.toolbox.utils.StrUtils;
 
 import java.awt.Canvas;
 import java.awt.Color;
@@ -1713,6 +1714,9 @@ public class Image {
 							 String baseForB, double modifierForB,
 							 boolean allowOverflow) {
 
+		baseForR = StrUtils.replaceAllRepeatedly(baseForR, " ", "").toUpperCase();
+		baseForG = StrUtils.replaceAllRepeatedly(baseForG, " ", "").toUpperCase();
+		baseForB = StrUtils.replaceAllRepeatedly(baseForB, " ", "").toUpperCase();
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				data[y][x] = data[y][x].getEditedChannels(
@@ -1729,6 +1733,9 @@ public class Image {
 							 String baseForB, double modifierForB,
 							 boolean allowOverflow, int cutoff) {
 
+		baseForR = StrUtils.replaceAllRepeatedly(baseForR, " ", "").toUpperCase();
+		baseForG = StrUtils.replaceAllRepeatedly(baseForG, " ", "").toUpperCase();
+		baseForB = StrUtils.replaceAllRepeatedly(baseForB, " ", "").toUpperCase();
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				if (data[y][x].getSum() > cutoff) {
@@ -1758,6 +1765,10 @@ public class Image {
 							 String baseForA, double modifierForA,
 							 boolean allowOverflow) {
 
+		baseForR = StrUtils.replaceAllRepeatedly(baseForR, " ", "").toUpperCase();
+		baseForG = StrUtils.replaceAllRepeatedly(baseForG, " ", "").toUpperCase();
+		baseForB = StrUtils.replaceAllRepeatedly(baseForB, " ", "").toUpperCase();
+		baseForA = StrUtils.replaceAllRepeatedly(baseForA, " ", "").toUpperCase();
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				data[y][x] = data[y][x].getEditedChannels(

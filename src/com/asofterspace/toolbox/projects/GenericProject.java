@@ -23,6 +23,8 @@ public class GenericProject {
 
 	private String colorDirtySpecial;
 
+	private String bgImgDirty;
+
 	private Boolean onShortlist;
 
 	private Boolean projIsWork;
@@ -67,6 +69,8 @@ public class GenericProject {
 
 		this.colorDirtySpecial = projectConfRec.getString("colorDirtySpecial");
 
+		this.bgImgDirty = projectConfRec.getString("bgImgDirty");
+
 		this.onShortlist = projectConfRec.getBoolean("onShortlist");
 
 		this.projIsWork = projectConfRec.getBoolean("isWork");
@@ -103,6 +107,10 @@ public class GenericProject {
 			return colorDirtySpecial;
 		}
 		return getColorDirty().toHexString();
+	}
+
+	public String getBgImgDirty() {
+		return bgImgDirty;
 	}
 
 	public boolean isOnShortlist() {
